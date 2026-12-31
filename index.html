@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CVAS — Community Voices and Advocacy Symposium</title>
-<meta name="claude:search" content="Website for the Community Voices and Advocacy Symposium (CVAS) at CEPAR, Tufts University, formerly the Immigrant Health Symposium. Visitors browse each year's sessions, a filterable partner directory and shared presentations, and find the RSVP form. Teal and sand gradient headers, cream pages, dark brown tiles joined to white rounded cards.">
+<meta name="claude:search" content="Website for the Community Voices and Advocacy Symposium (CVAS) at CEPAR, Tufts University, formerly the Immigrant Health Symposium. Visitors browse each year's sessions, a filterable partner directory and shared presentations, and find ways to get in touch. Teal and sand gradient headers, cream pages, dark brown tiles joined to white rounded cards.">
 <meta name="description" content="The Immigrant Health Symposium brings clinicians, students, community organizations and people with lived experience of the asylum system together each year. Run by the Community Voices and Advocacy Symposium at CEPAR, Tufts University.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,11 +28,12 @@
       <button type="button" class="menubtn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i aria-hidden="true"></i></button>
       <div class="menu" id="menu">
         <a href="symposium.html">The Symposium</a>
+        <a href="partners.html">Community Partners</a>
+        <a href="resources.html">Partner Presentations</a>
         <a href="institutionalizing.html">Institutionalizing CVAS</a>
-        <a href="partners.html">Partners</a>
-        <a href="resources.html">Resources</a>
+        <a href="voices.html" data-voices>Perspectives</a>
       </div>
-      <a class="btn btn--small" href="#" data-rsvp>RSVP</a>
+      <a class="btn btn--small" href="contact.html">Contact</a>
     </nav>
   </div>
 </header>
@@ -46,14 +47,16 @@
         <h1>Community Voices and Advocacy Symposium</h1>
         <p class="lede">A gathering of clinicians, students, community organizations and people with lived experience of the asylum system, convened each year to turn what we know about immigrant health into practice and policy.</p>
         <div class="actions">
-          <a class="btn" href="#" data-rsvp>RSVP for the next symposium</a>
+          <a class="btn" href="contact.html">Get involved</a>
           <a class="btn btn--ghost" href="symposium.html">See every year</a>
         </div>
       </div>
       <img class="split__photo" src="assets/photos/2024/full/img_8365.jpg" alt="The 2024 keynote, seen from the back of the room">
     </div>
-    <a class="scrollcue" href="#content">Scroll<i aria-hidden="true"></i></a>
+    <a class="scrollcue" href="#orgs">Scroll<i aria-hidden="true"></i></a>
   </section>
+
+  <section class="orgs" id="orgs"><div class="wrap"><h2>Partner organizations</h2><p class="lede">The symposium is built with clinics, legal services and community groups across Massachusetts and beyond.</p></div><div data-orgs></div></section>
 
   <section id="content" class="section section--quiet">
     <div class="wrap">
@@ -93,7 +96,7 @@
   <section class="section">
     <div class="wrap">
       <div class="section__head">
-        <h2>Local partners</h2>
+        <h2>Community partners</h2>
         <a href="partners.html">The full directory →</a>
       </div>
       <div class="grid grid--3">
@@ -116,19 +119,31 @@
     </div>
   </section>
 
+  <section class="section section--quiet">
+    <div class="wrap">
+      <div class="grid grid--split">
+        <div>
+          <h2 data-voices>Perspectives</h2>
+          <p class="lede">Speeches, op-eds and reflections from the people who make the symposium happen.</p>
+          <p style="margin-top: 28px;"><a class="btn" href="voices.html">Read what they have to say →</a></p>
+        </div>
+        <a class="homepic" href="article.html#opening-remarks"><img src="assets/photos/2025/keynote.jpg" alt=""><span>Opening remarks, 2025</span></a>
+      </div>
+    </div>
+  </section>
+
   <section class="section section--deep">
     <div class="wrap">
       <div class="grid grid--split">
         <div>
-          <h2>Resources from our partners</h2>
+          <h2>Partner presentations</h2>
           <p>Every presentation given at the symposium, grouped by topic and free to reuse in teaching.</p>
-          <p style="margin-top: 20px;"><a class="more" href="resources.html">Browse all resources →</a></p>
+          <p style="margin-top: 20px;"><a class="more" href="resources.html">See every presentation →</a></p>
         </div>
         <div class="resources">
           <a href="resources.html"><strong>Asylum Evaluations: A Family Doctor’s Perspective</strong><span>Refugee &amp; asylum care</span></a>
           <a href="resources.html"><strong>Advocacy, Charity or Solidarity?</strong><span>Advocacy in primary care</span></a>
           <a href="resources.html"><strong>Health Tech Without Borders</strong><span>Health technology</span></a>
-          <a href="resources.html"><strong>Planning a symposium, 12 months out</strong><span>Organizing</span></a>
         </div>
       </div>
     </div>
@@ -145,7 +160,7 @@
         <aside class="card">
           <h3>Join the next one</h3>
           <p>Tell us you are interested and we will send the date, the call for breakout proposals, and the program when it is set.</p>
-          <p><a class="btn" href="#" data-rsvp>Add me to the list</a></p>
+          <p><a class="btn" href="contact.html#list">Add me to the list</a></p>
         </aside>
       </div>
     </div>
@@ -163,9 +178,10 @@
     <nav aria-label="Footer: pages"><b>Explore</b>
       <a href="index.html">Home</a>
       <a href="symposium.html">The Symposium</a>
+      <a href="partners.html">Community Partners</a>
+      <a href="resources.html">Partner Presentations</a>
       <a href="institutionalizing.html">Institutionalizing CVAS</a>
-      <a href="partners.html">Partners</a>
-      <a href="resources.html">Resources</a>
+      <a href="voices.html" data-voices>Perspectives</a>
     </nav>
     <nav aria-label="Footer: years"><b>Past symposia</b>
       <a href="symposium.html#y=2025">2025</a>
@@ -173,7 +189,8 @@
       <a href="symposium.html#y=2023">2023</a>
     </nav>
     <div><b>Connect</b>
-      <a href="#" data-rsvp>RSVP</a>
+      <a href="contact.html">Contact us</a>
+      <a href="contact.html#support">Ways to support CVAS</a>
       <p>For questions, email:<br><span class="todo">[ADD CONTACT EMAIL]</span></p>
     </div>
   </div>

@@ -66,6 +66,11 @@
       '<span class="ext" aria-hidden="true">↗</span><span class="vh"> (opens in a new tab)</span></a>' : '';
   }
 
+  /* A session whose speech, or an essay about it, can be read on the site. */
+  function articleLink(s, cls) {
+    return s.article ? '<a class="' + cls + '" href="article.html#' + esc(s.article) + '">' + esc(s.articleLabel || 'Read the article') + ' →</a>' : '';
+  }
+
   /* The session that a link such as symposium.html#y=2025&s=nyc-issues points at. */
   function sessionAt(href) {
     var m = /#y=(\d{4})&s=([\w-]+)$/.exec(href || ''), hit = null;
@@ -315,7 +320,7 @@
             '<p class="none">The slides for this session haven’t been added yet.</p></div>';
         box.querySelector('.ti').innerHTML = '<strong>' + copy(s.title) + '</strong>';
         box.querySelector('.c').innerHTML = copy(s.speaker) + (d.m ? ' · ' + d.m.label : '');
-        box.querySelector('.slot').innerHTML = slidesLink(s, 'View slides', 'btn');
+        box.querySelector('.slot').innerHTML = articleLink(s, 'btn') || slidesLink(s, 'View slides', 'btn');
         box.querySelector('.about').setAttribute('href', '#y=' + y.year + '&s=' + s.id);
         sec.querySelectorAll('.slist button').forEach(function (b, k) { b.setAttribute('aria-current', k === d.i); });
         var next = list[(at + 1) % list.length].m;
@@ -356,21 +361,47 @@
           !people.some(function (p) { return s.speaker.indexOf(p.sort) >= 0; });
       });
       return extra.map(function (s) {
-        return '<article class="card"><p class="label">' + kindLabel(s) + '</p><h3>' + esc(s.speaker) + '</h3><p>' + copy(s.title + '. [ADD BIO]') + '</p></article>';
+        return '<article class="card"><p class="label">' + kindLabel(s) + '</p><h3>' + esc(s.speaker) + '</h3><p>' + copy(s.bio || s.title + '. [ADD BIO]') + '</p>' + articleLink(s, 'more') + '</article>';
       }).concat(people.map(function (p) {
-        return '<article class="card"><p class="label">' + esc(p.field) + '</p><h3>' + esc(p.name) + '</h3><p>' + copy(p.bio) + '</p></article>';
+        return '<article class="card"><p class="label">' + esc(p.field) + '</p><h3>' + esc(p.name) + '</h3><p>' + copy(p.bio) + '</p><a class="more" href="profile.html#' + partnerId(p) + '">Profile and contact →</a></article>';
       })).join('');
+    }
+
+    /* The old name, the new name and room around both, then what else changed. */
+    function changeSection(y) {
+      var c = y.change;
+      if (!c) { return ''; }
+      return '<section class="changed" id="changed"><div class="wrap"><h2 class="changed__h" tabindex="-1">What changed in ' + esc(y.year) + '</h2>' +
+        '<div class="names"><p class="was"><small>' + esc(c.fromYears) + '</small>' + esc(c.from) + '</p>' +
+          '<i class="names__line" aria-hidden="true"></i>' +
+          '<p class="now"><small>' + esc(c.toYears) + '</small>' + esc(c.to) + '</p></div>' +
+        (c.article ? '<p class="changed__go"><a class="btn" href="article.html#' + esc(c.article) + '">Read the story behind the name →</a></p>' : '') +
+        '</div></section>' +
+        '<section class="section section--quiet also"><div class="wrap"><h2 class="sect sect--first">Also new that year</h2><div class="grid grid--3">' +
+        c.also.map(function (a) { return '<div class="also__one"><h3>' + esc(a[0]) + '</h3><p>' + copy(a[1]) + '</p></div>'; }).join('') + '</div></div></section>';
+    }
+
+    /* The lived experiences panel: a photo, a short bio, the rest on request, and a logo. */
+    function panelCards(y) {
+      if (!y.panel) { return ''; }
+      return '<h3 class="group">Lived experiences panel</h3><div class="panelists">' + y.panel.map(function (p) {
+        return '<article class="card person"><div class="person__top">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : '<span class="person__pic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4.500 21c.8-4.300 3.800-6.500 7.500-6.500s6.700 2.200 7.500 6.500"/></svg><span class="vh">Photo to come</span></span>') +
+          '<div><h4>' + copy(p.name) + '</h4><p>' + copy(p.role) + '</p></div></div>' +
+          '<p>' + copy(p.bio) + '</p>' + (p.more ? '<details><summary>Read the full bio</summary><p>' + copy(p.more) + '</p></details>' : '') +
+          '<div class="person__logo">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="' + esc(p.role) + '">' : copy('[ORGANIZATION LOGO]')) + '</div></article>';
+      }).join('') + '</div><h3 class="group">Keynote and breakout speakers</h3>';
     }
 
     /* ---- level 2: one year: its slideshow, its speakers, the facts ---- */
     function viewYear(y) {
       return centerBand('<p class="crumb"><a href="#" class="back">← All years</a></p>',
         '<h1>' + esc(y.year) + '</h1><p class="yname">' + esc(y.name) + '</p><p class="lede">' + copy(y.blurb) + '</p>',
-        [['look', 'Step inside the day'], ['speakers', 'Speakers'], ['glance', 'At a glance']], 'look', y.corners) +
+        (y.change ? [['changed', 'What changed']] : []).concat([['look', 'Step inside the day'], ['speakers', 'Speakers'], ['glance', 'At a glance']]), y.change ? 'changed' : 'look', y.corners) +
+        changeSection(y) +
         '<section id="look" aria-label="Slideshow"></section>' +
         '<section class="section" id="speakers"><div class="wrap"><h2 class="sect sect--first" tabindex="-1">Speakers</h2>' +
-          '<div class="grid grid--2 people">' + speakerCards(y) + '</div>' +
-          '<p class="crumb crumb--foot"><a class="back" href="partners.html">See everyone in the partner directory →</a></p></div></section>' +
+          panelCards(y) + '<div class="grid grid--2 people">' + speakerCards(y) + '</div>' +
+          '<p class="crumb crumb--foot"><a class="back" href="partners.html">See every community partner →</a></p></div></section>' +
         '<section class="section section--quiet" id="glance"><div class="wrap"><h2 class="sect sect--first" tabindex="-1">At a glance</h2>' +
           '<dl class="facts">' + (y.when || []).concat(y.facts || []).map(function (f) {
             return '<div><dt>' + esc(f[0]) + '</dt><dd>' + copy(f[1]) + '</dd></div>';
@@ -399,6 +430,7 @@
         '<p class="label">' + esc(y.year) + '</p>',
         '<h1 class="sessionh">' + copy(s.title) + '</h1>',
         s.summary ? '<p class="lede">' + copy(s.summary) + '</p>' : '',
+        s.article ? '<p class="viewall">' + articleLink(s, 'btn') + '</p>' : '',
         slidesHref(s) ? '<p class="viewall">' + slidesLink(s, 'View slides', 'btn') + '</p>' : ''
       ].join(''), s.kind === 'Program' ? [['Date', s.speaker]] : [['Session', s.kind], ['Speaker', s.speaker], ['Room', s.room]]) +
       '<section class="section"><div class="wrap">' +
@@ -471,7 +503,7 @@
        Accents and capitals don't matter, and [notes still to fill in] are left out. */
     function plain(v) { return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").toLowerCase(); }
     var texts = people.map(function (p) {
-      return plain([p.name, p.field, (p.years || []).join(' '), p.bio].concat((p.links || []).map(function (l) {
+      return plain([p.name, p.org, p.field, (p.years || []).join(' '), p.bio].concat((p.links || []).map(function (l) {
         var s = sessionAt(l.href);
         return l.label.replace(/^Slides: /, '') + ' ' + (s ? s.title : '');
       })).join(' ').replace(/\[[^\]]*\]/g, ' '));
@@ -518,25 +550,12 @@
       list.innerHTML = shown.length ? shown.map(partnerCard).join('') : '<p class="lede">' + (words.length ? 'No partners found for “' + esc(search.value.trim()) + '”' + (f || y ? ' with these filters' : '') + '. Try a shorter word' + (f || y ? ', or clear the filters' : '') + '.' : 'No partners match that combination yet.') + '</p>';
     }
 
-    /* Simple line drawings for partners with no slides, by field. */
-    var ICONS = {
-      'Language access': '<path d="M3 5h11v8H8l-3 3v-3H3zM17 9h4v8h-2v3l-3-3h-6v-1"/>',
-      'Dental public health': '<path d="M12 6c-1.500-1-3-1.700-4.500-1.700C5 4.300 3.800 6.300 4 9c.2 2.300 1.200 3.500 1.600 5.500.4 2 .6 5.500 2.200 5.500 1.900 0 1.500-5.500 4.200-5.500s2.300 5.500 4.200 5.500c1.600 0 1.800-3.500 2.200-5.500.4-2 1.400-3.200 1.600-5.500.2-2.700-1-4.700-3.500-4.700C15 4.300 13.500 5 12 6z"/>',
-      'Community advocacy': '<path d="M4 10v4h3l9 4.500v-13L7 10zM8 14l1.500 5.500h2.500L10.500 15.300M19 9.500c1.300 1.400 1.300 3.600 0 5"/>'
-    }, PEOPLE = '<circle cx="8" cy="8" r="3"/><circle cx="16.500" cy="9" r="2.500"/><path d="M2.500 20c0-3.600 2.400-6 5.500-6s5.500 2.400 5.500 6M15 14.200c3.500-.6 6.500 1.500 6.500 5.300"/>';
-
-    /* The picture is the first slide of the partner's own talk, or a drawing. */
+    /* A photo (initials until there is one), the short version, and a link to the full profile. */
     function partnerCard(p) {
-      var s = (p.links || []).map(function (l) { return sessionAt(l.href); }).filter(function (x) { return x && x.deck; })[0];
-      var pic = s ? '<a class="rcard__pic" href="' + esc(slidesHref(s)) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="assets/slides/' + esc(s.deck.folder) + '/01.jpg" alt="" loading="lazy"></a>' :
-        '<div class="rcard__pic rcard__pic--art"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[p.field] || PEOPLE) + '</svg></div>';
-      return '<article class="rcard">' + pic + '<div class="rcard__txt">' +
-        '<p class="rcard__field">' + esc(p.field) + ' · ' + (p.years || []).slice().sort().reverse().map(esc).join(', ') + '</p>' +
-        '<h2>' + esc(p.name) + '</h2><p>' + copy(p.bio) + '</p>' +
-        '<p class="rcard__links">' + ((p.links || []).length
-          ? p.links.map(function (l) { return slidesLink(sessionAt(l.href), l.label, '') || out(l.href, l.label); }).join('<br>')
-          : copy('[ADD MATERIALS]')) + '</p>' +
-        '<p class="rcard__contact">Contact: ' + copy(p.contact) + '</p></div></article>';
+      return '<a class="rcard pcard" href="profile.html#' + partnerId(p) + '"><span class="pcard__top">' + portrait(p, 'pcard__pic') + '</span><span class="rcard__txt">' +
+        '<strong>' + esc(p.name) + '</strong><span class="pcard__org">' + copy(p.org) + '</span>' +
+        '<span class="rcard__field">' + esc(p.field) + ' · ' + (p.years || []).slice().sort().reverse().map(esc).join(', ') + '</span>' +
+        '<span class="pcard__bio">' + copy(p.bio) + '</span><span class="rcard__go">Profile and contact →</span></span></a>';
     }
 
     [fieldSel, yearSel, sortSel].forEach(function (sel) {
@@ -581,7 +600,134 @@
     }).join('');
   }
 
+  /* --- Op-eds, speeches and reflections --------------------------------- */
+
+  function byline(a) { return 'By ' + copy(a.author); }
+
+  function initVoices() {
+    var V = DATA.voices, host = document.getElementById('voices');
+    [].forEach.call(document.querySelectorAll('[data-voices]'), function (e) { e.textContent = V.name; });
+    if (!host) { return; }
+    var a = V.articles[0];
+    host.innerHTML = '<a class="lead" href="article.html#' + esc(a.id) + '"><img src="' + esc(a.image) + '" alt="">' +
+      '<span class="lead__txt"><span class="kicker">' + esc(a.kind) + '</span><strong>' + copy(a.title) + '</strong><span>' + copy(a.summary) + '</span>' +
+      '<span class="by">' + byline(a) + '</span><span class="btn">Read it →</span></span></a>' +
+      '<div class="rcards">' + V.articles.slice(1).map(function (b) {
+        return '<a class="rcard vcard" href="article.html#' + esc(b.id) + '"><span class="rcard__pic"><img src="' + esc(b.image) + '" alt=""></span>' +
+          '<span class="rcard__txt"><span class="kicker">' + esc(b.kind) + '</span><strong>' + copy(b.title) + '</strong><span class="rcard__meta">' + copy(b.summary) + '</span>' +
+          '<span class="by">' + byline(b) + '</span><span class="rcard__go">Read it →</span></span></a>';
+      }).join('') +
+      '<a class="rcard vcard vcard--ask" href="contact.html#writing"><span class="rcard__txt"><strong>Yours could be next</strong><span class="rcard__meta">Op-eds, reflections and responses are welcome from anyone who has been part of the symposium.</span><span class="rcard__go">Send us your writing →</span></span></a></div>';
+    document.getElementById('quotes').innerHTML = V.quotes.map(function (q) {
+      return '<figure class="quote"><blockquote>' + copy(q.text) + '</blockquote><figcaption><b>' + copy(q.who) + '</b>' + copy(q.role) + '</figcaption></figure>';
+    }).join('');
+  }
+
+  /* One article, laid out like a newspaper piece. Without `body` it shows sample text. */
+  function initArticle() {
+    var host = document.getElementById('article');
+    if (!host) { return; }
+    var LOREM = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+      'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+      '> [A LINE FROM THE PIECE THAT STANDS OUT]',
+      'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.',
+      'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.',
+      'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident.'];
+    function figure(src, cap, cls) {
+      return src ? '<figure class="' + cls + '"><img src="' + esc(src) + '" alt=""><figcaption>' + copy(cap || '') + '</figcaption></figure>' : '';
+    }
+    function draw(first) {
+      var list = DATA.voices.articles, id = window.location.hash.slice(1);
+      var a = list.filter(function (x) { return x.id === id; })[0] || list[0];
+      var body = a.body || LOREM, mid = Math.ceil(body.length / 2);
+      host.innerHTML = '<header class="art__head"><p class="crumb"><a class="back" href="voices.html">← <span data-voices>' + esc(DATA.voices.name) + '</span></a></p>' +
+        '<p class="kicker">' + esc(a.kind) + '</p><h1 tabindex="-1">' + copy(a.title) + '</h1><p class="art__sum">' + copy(a.summary) + '</p>' +
+        '<p class="art__by"><b>' + byline(a) + '</b>' + copy(a.role) + '<br>' + copy(a.date) + '</p></header>' +
+        figure(a.image, a.caption, 'art__hero') +
+        '<div class="art__body">' + (a.body ? '' : '<p class="sample"><span class="todo">Sample text, to show the layout</span></p>') + body.map(function (p, i) {
+          return (i === mid ? figure(a.image2, a.caption2, 'art__fig') : '') +
+            (p.charAt(0) === '>' ? '<blockquote>' + copy(p.slice(1).trim()) + '</blockquote>' : '<p' + (i ? '' : ' class="first"') + '>' + copy(p) + '</p>');
+        }).join('') + '<p class="art__about">' + copy(a.about) + '</p><p><a class="btn" href="' + esc(a.more[0]) + '">' + esc(a.more[1]) + ' →</a></p></div>' +
+        '<aside class="art__next"><h2>Keep reading</h2><div class="rcards">' + list.filter(function (x) { return x !== a; }).map(function (b) {
+          return '<a class="rcard vcard" href="#' + esc(b.id) + '"><span class="rcard__pic"><img src="' + esc(b.image) + '" alt=""></span><span class="rcard__txt"><span class="kicker">' + esc(b.kind) + '</span><strong>' + copy(b.title) + '</strong><span class="by">' + byline(b) + '</span></span></a>';
+        }).join('') + '</div></aside>';
+      document.title = a.title.replace(/[\[\]]/g, '') + ' — CVAS';
+      if (!first) { window.scrollTo({ top: 0, behavior: 'instant' }); host.querySelector('h1').focus({ preventScroll: true }); }
+    }
+    window.addEventListener('hashchange', function () { draw(false); });
+    draw(true);
+  }
+
+  /* --- Contact form ------------------------------------------------------
+     `contactUrl` in data.js is the address of the form service that receives it.
+     Until there is one, nothing is sent, and the page says so. */
+  function initContact() {
+    var form = document.getElementById('contact-form');
+    if (!form) { return; }
+    var about = document.getElementById('c-about');
+    function pick(id) { if ([].some.call(about.options, function (o) { return o.value === id; })) { about.value = id; } }
+    pick(window.location.hash.slice(1));
+    window.addEventListener('hashchange', function () { pick(window.location.hash.slice(1)); });
+    [].forEach.call(document.querySelectorAll('[data-about]'), function (b) {
+      b.addEventListener('click', function () { pick(b.dataset.about); document.getElementById('contact-form').scrollIntoView({ block: 'center' }); document.getElementById('c-first').focus({ preventScroll: true }); });
+    });
+    form.addEventListener('submit', function (e) {
+      if (DATA.contactUrl) { form.action = DATA.contactUrl; return; }
+      e.preventDefault();
+      var done = document.getElementById('contact-done');
+      form.hidden = true; done.hidden = false; done.focus();
+    });
+    document.getElementById('contact-again').addEventListener('click', function () {
+      form.reset(); form.hidden = false; document.getElementById('contact-done').hidden = true; document.getElementById('c-first').focus();
+    });
+  }
+
+  /* --- Partner organizations: a row of logos that drifts by ------------- */
+  function initOrgs() {
+    [].forEach.call(document.querySelectorAll('[data-orgs]'), function (host) {
+      var row = DATA.organizations.map(function (o) {
+        return '<li>' + (o.logo ? '<img src="' + esc(o.logo) + '" alt="' + esc(o.name) + '">' : esc(o.name)) + '</li>';
+      }).join('');
+      host.innerHTML = '<div class="orgs__win"><ul>' + row + '</ul><ul aria-hidden="true">' + row + '</ul></div>';
+    });
+  }
+
+  /* --- One partner's profile: profile.html#koehler ----------------------- */
+  function partnerId(p) { return p.sort.toLowerCase().replace(/[^a-z]+/g, '-'); }
+  function initials(n) { return n.replace(/^Dr\. /, '').replace(/,.*$/, '').split(/\s+/).filter(function (w) { return !/\.$/.test(w); }).map(function (w) { return w.charAt(0); }).join('').slice(0, 2); }
+  function portrait(p, cls) {
+    return p.photo ? '<img class="' + cls + '" src="' + esc(p.photo) + '" alt="">' : '<span class="' + cls + '" aria-hidden="true">' + esc(initials(p.name)) + '</span>';
+  }
+  function initProfile() {
+    var host = document.getElementById('profile');
+    if (!host) { return; }
+    function draw(first) {
+      var id = window.location.hash.slice(1), p = DATA.partners.filter(function (x) { return partnerId(x) === id; })[0];
+      if (!p) { host.innerHTML = '<section class="band band--inner"><div class="wrap"><h1 tabindex="-1">Profile not found</h1><p class="lede"><a class="btn" href="partners.html">See every community partner</a></p></div></section>'; return; }
+      var talks = (p.links || []).map(function (l) { return { l: l, s: sessionAt(l.href) }; }).filter(function (t) { return t.s; });
+      host.innerHTML = '<section class="band band--inner prof"><div class="wrap"><p class="crumb"><a class="back" href="partners.html">← All community partners</a></p>' +
+        '<div class="prof__head">' + portrait(p, 'prof__pic') + '<div><p class="label">' + esc(p.field) + '</p><h1 tabindex="-1">' + esc(p.name) + '</h1><p class="lede">' + copy(p.org) + '</p></div></div></div></section>' +
+        '<section class="section"><div class="wrap prof__cols"><div><h2>About</h2><p class="prof__bio">' + copy(p.bio) + '</p>' +
+        '<h2>At the symposium</h2>' + (talks.length ? '<div class="rcards prof__talks">' + talks.map(function (t) {
+          return '<a class="rcard" href="' + esc(slidesHref(t.s) || t.l.href) + '" target="_blank" rel="noopener noreferrer">' + (t.s.deck ? '<span class="rcard__pic"><img src="assets/slides/' + esc(t.s.deck.folder) + '/01.jpg" alt=""></span>' : '') +
+            '<span class="rcard__txt"><strong>' + esc(t.s.title) + '</strong><span class="rcard__go">View slides<span class="ext" aria-hidden="true">↗</span><span class="vh"> (opens in a new tab)</span></span></span></a>';
+        }).join('') + '</div>' : '<p>' + copy('[ADD MATERIALS]') + '</p>') +
+        '<p>' + (p.years || []).slice().sort().reverse().map(function (y) { return '<a class="btn btn--line" href="symposium.html#y=' + esc(y) + '">See the ' + esc(y) + ' symposium →</a>'; }).join(' ') + '</p></div>' +
+        '<aside class="card prof__side"><h2>Contact</h2><dl><dt>Email</dt><dd>' + copy(p.contact) + '</dd><dt>Organization</dt><dd>' + copy(p.org) + '</dd><dt>Website</dt><dd>' + copy(p.site || '[ADD LINK]') + '</dd></dl>' +
+        '<a class="btn" href="contact.html#intro">Ask for an introduction</a><p class="prof__you">Is this you? <a href="contact.html#correction">Suggest a change</a></p></aside></div></section>';
+      document.title = p.name + ' — CVAS';
+      if (!first) { window.scrollTo({ top: 0, behavior: 'instant' }); }
+    }
+    window.addEventListener('hashchange', function () { draw(false); });
+    draw(true);
+  }
+
   function start() {
+    initOrgs();
+    initProfile();
+    initVoices();
+    initArticle();
+    initContact();
     initMenu();
     initRsvp();
     initSymposium();
